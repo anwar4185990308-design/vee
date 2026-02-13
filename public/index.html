@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Web Terminal</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css" />
+    <style>
+        body { background: #000; margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        #terminal { width: 90vw; height: 80vh; }
+    </style>
+</head>
+<body>
+    <div id="terminal"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    
+    <script>
+        const term = new Terminal({
+            cursorBlink: true,
+            theme: { background: '#1e1e1e' }
+        });
+        const socket = io();
+
+        term.open(document.getElementById('terminal'));
+
+        // Handle typing: Browser -> Server
+        term.onData(data => socket.emit('input', data));
+
+        // Handle output: Server -> Browser
+        socket.on('output', data => term.write(data));
+    </script>
+</body>
+</html>
